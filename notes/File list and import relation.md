@@ -167,7 +167,7 @@ LEFT_OF / RIGHT_OF: dict[int, int]          # 相对转向表（原来在 state.
 
 @dataclass(frozen=True)
 class Board:
-    size: int = 12
+    grid_size: int = 12
     wrap: bool = False
 
     def next_pos(self, pos, action) -> tuple[int, int]
