@@ -21,7 +21,7 @@ FEATURES = [
 def is_danger(snake: Sequence[tuple[int, int]], action: int, board: geometry.Board) -> float:
     """朝 action 走一步会不会死。
     """
-    if geometry.death_reason(snake=snake, action=action, board=board):
+    if geometry.death_reason(snake=snake, action=action, board=board) is not None:
         return 1.0
     else:
         return 0.0
