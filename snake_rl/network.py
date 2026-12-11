@@ -37,5 +37,5 @@ class QNetwork(nn.Module):
 
     def clone(self) -> "QNetwork":
         new = QNetwork(in_dim=self.in_dim, out_dim=self.out_dim, hidden=self.hidden)
-        new.load_state_dict(self.state_dict)
+        new.load_state_dict(self.state_dict())
         return new
