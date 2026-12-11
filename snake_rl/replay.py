@@ -5,6 +5,8 @@ import random
 
 class ReplayBuffer:
     def __init__(self, capacity: int, seed: int | None = None) -> None:
+        if capacity <= 0:
+            raise ValueError("capacity must > 0")
         self._rng = random.Random(seed)
         self.buf = deque(maxlen=capacity)
 
@@ -15,9 +17,13 @@ class ReplayBuffer:
         self.buf.append((state, action, reward, next_state, done))
 
     def sample(self, batch_size: int) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-        """action int64, else float32; if len < batch size then raise error, REMEMBER to check before call"""
+        """action int64, else float32; if len < batch size then raise error, REMEMBER to check before call
+           order: state, action, reward, next_state, done
+        """
         if batch_size > len(self.buf):
             raise ValueError("还没存够数据，无法sample")
+        if batch_size <= 0:
+            raise ValueError("batch_size must > 0")
         batch = self._rng.sample(self.buf, batch_size)
         state, action, reward, next_state, done = zip(*batch)
         return(
