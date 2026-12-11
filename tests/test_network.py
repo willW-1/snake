@@ -4,6 +4,16 @@ import random
 import numpy as np
 import pytest
 import torch
+from pathlib import Path
+
+@pytest.fixture
+def weight_file():
+    d = Path("models")
+    d.mkdir(exist_ok=True)
+    p = d / "_test_qnet.pt"
+    yield p          
+    p.unlink(missing_ok=True) 
+
 
 def test_size() -> None:
     q = network.QNetwork()
@@ -22,12 +32,11 @@ def test_predict() -> None:
     assert 0 <= ans <= 3
     assert grads == [False]
 
-def test_save_and_load(tmp_path) -> None:
+def test_save_and_load(weight_file) -> None:
     q1 = network.QNetwork()
-    weightfile = tmp_path / "qnet.pth"
-    q1.save(weightfile)
+    q1.save(weight_file)
     q2 = network.QNetwork()
-    q2.load(weightfile)
+    q2.load(weight_file)
     x = torch.randn(8, 15)
     with torch.no_grad():
         assert torch.equal(q1(x), q2(x))
@@ -36,6 +45,7 @@ def test_clone() -> None:
     q = network.QNetwork()
     cloned = q.clone()
     x = torch.randn(8, 15)
+    assert type(cloned) is network.QNetwork
     with torch.no_grad():
         assert torch.equal(q(x), cloned(x))
         next(q.parameters()).add_(100.0)

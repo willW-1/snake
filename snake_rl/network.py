@@ -2,7 +2,7 @@
 import numpy as np
 import torch
 from torch import nn
-
+from pathlib import Path
 
 class QNetwork(nn.Module):
     def __init__(self, in_dim: int = 15, out_dim: int = 4, hidden: int = 64) -> None:
@@ -17,7 +17,7 @@ class QNetwork(nn.Module):
         )
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        """(batch, in_dim) → (batch, out_dim)。call实例化的对象之后执行的，不做任何 numpy 转换。"""
+        """数据怎么流过网络。(batch, in_dim) → (batch, out_dim)"""
         return self.net(x)
 
     @torch.no_grad()
@@ -28,14 +28,16 @@ class QNetwork(nn.Module):
         q = self(state_tensor)
         return q.argmax(dim=1).item()
 
-    def save(self, path) -> None:
+    def save(self, path: str | Path) -> None:
+        path = Path(path)
+        path.parent.mkdir(parents=True, exist_ok=True)
         torch.save(self.state_dict(), path)
 
-    def load(self, path) -> None: 
+    def load(self, path: str | Path) -> None: 
         state_dict = torch.load(path, map_location="cpu")
         self.load_state_dict(state_dict)
 
     def clone(self) -> "QNetwork":
-        new = QNetwork(in_dim=self.in_dim, out_dim=self.out_dim, hidden=self.hidden)
+        new = type(self)(in_dim=self.in_dim, out_dim=self.out_dim, hidden=self.hidden)
         new.load_state_dict(self.state_dict())
         return new
