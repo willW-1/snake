@@ -1,6 +1,8 @@
 # 虚拟环境：几百 MB，且别人能自己重建
 .venv/
 
+pytest-of-wyqds/
+
 # Python 编译缓存
 __pycache__/
 *.pyc
