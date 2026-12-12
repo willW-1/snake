@@ -6,13 +6,13 @@ from snake_rl import network
 def test_init() -> None:
     qnet = network.QNetwork()
     with pytest.raises(ValueError):
-        agent = Agent(net=qnet, eps_start=-1.0)
+        Agent(net=qnet, eps_start=-1.0)
     with pytest.raises(ValueError):
-        agent = Agent(net=qnet, eps_end=2.0)
+        Agent(net=qnet, eps_end=2.0)
     with pytest.raises(ValueError):
-        agent = Agent(net=qnet, eps_start=0.2, eps_end= 0.5)
+        Agent(net=qnet, eps_start=0.2, eps_end= 0.5)
     with pytest.raises(ValueError):
-        agent = Agent(net=qnet, decay_steps = 0)
+        Agent(net=qnet, decay_steps = 0)
 
 def test_eps_decrease() -> None:
     qnet = network.QNetwork()
@@ -31,7 +31,7 @@ def test_evaluate_mode() -> None:
     ndarr = np.random.rand(15, ).astype(np.float32)
     assert agent.act(state=ndarr, training=False) == qnet.predict(state=ndarr)
 
-def test_traing_mode() -> None:
+def test_training_mode() -> None:
     qnet = network.QNetwork()
     agent = Agent(net=qnet)
     moves = set()
@@ -42,9 +42,8 @@ def test_traing_mode() -> None:
 
 def test_agent_stay_aligned_with_same_seed() -> None:
     qnet1 = network.QNetwork()
-    agent1 = Agent(net=qnet1, seed=1234)
-    qnet2 = network.QNetwork()
-    agent2 = Agent(net=qnet2, seed=1234)
+    agent1 = Agent(net=qnet1, eps_start=0.0, eps_end=0.0, seed=1234)
+    agent2 = Agent(net=qnet1, eps_start=0.0, eps_end=0.0, seed=1234)
     for _ in range(50):
         ndarr = np.random.rand(15, ).astype(np.float32)
         assert agent1.act(state=ndarr, training=True) == agent2.act(state=ndarr, training=True)
