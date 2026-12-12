@@ -37,14 +37,14 @@ class Agent:
         if not training:
             return self.net.predict(state=state)
         else:
-            current_eps = self._compute_eps(self)
+            current_eps = self._compute_eps()
             self._steps += 1
             if current_eps > self._rng.random():
-                return self._rng.randnint(0, 3)
+                return self._rng.randint(0, 3)
             else:
                 return self.net.predict(state=state)
 
     @property
     def eps(self) -> float: 
         """current eps, float"""
-        return self._compute_eps(self)
+        return self._compute_eps()
