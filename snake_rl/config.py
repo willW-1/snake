@@ -12,4 +12,7 @@ class TrainConfig:
     lr: float = 1e-3                # 学习率：参数每次拧多大
     batch_size: int = 64            # 每次复习几条经历
     replay_capacity: int = 100_000  # 记忆库最多存多少条
+    eps_start: int = 1.0            #初始的随机率
+    eps_end: int = 0.05             #最终的
+    decay_steps: int = 10_000       #探索阶段步数
     
