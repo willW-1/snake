@@ -37,7 +37,9 @@ class Agent:
         if not training:
             return self.net.predict(state=state)
         else:
-            if self._compute_eps(self) > self._rng.random():
+            current_eps = self._compute_eps(self)
+            self._steps += 1
+            if current_eps > self._rng.random():
                 return self._rng.randnint(0, 3)
             else:
                 return self.net.predict(state=state)
