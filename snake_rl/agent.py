@@ -30,7 +30,7 @@ class Agent:
         """only for compute eps inside class Agent"""
         return max(self.eps_end, self.eps_start - (self.eps_start - self.eps_end) * self._steps / self.decay_steps)
 
-    def act(self, state: np.ndarray, training: bool = True) -> int:
+    def act(self, state: "np.ndarray", training: bool = True) -> int:
         """按 ε-greedy 选一个动作，返回 0~3 的 int。
         training=True : 以概率 ε 随机，否则贪心；每调用一次，ε 前进一步。
         training=False: 永远贪心（评估/观战）；ε 与步数都不变。"""
