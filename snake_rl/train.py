@@ -1,5 +1,4 @@
 """训练，组织一切"""
-#y = r + γ · next_q · (1 - done)
 import torch
 import torch.nn.functional as F
 
@@ -50,11 +49,11 @@ def train(cfg: TrainConfig) -> QNetwork:
     if cfg.seed is not None:
         torch.manual_seed(cfg.seed)
     env = SnakeEnv(grid_size=cfg.grid_size, seed=cfg.seed, wrap=cfg.wrap)
-    online = QNetwork()
+    online = QNetwork(in_dim=len(state.FEATURES))
     target = online.clone()
     buffer = ReplayBuffer(capacity=cfg.replay_capacity, seed=cfg.seed)
     ag = Agent(net=online, eps_start=cfg.eps_start, eps_end=cfg.eps_end, decay_steps=cfg.decay_steps, seed=cfg.seed)
-    optimizer = torch.optim.Adam(online.parameters())
+    optimizer = torch.optim.Adam(online.parameters(), lr=cfg.lr)
 
     total_steps = 0
     last_loss: float | None = None
@@ -80,11 +79,11 @@ def train(cfg: TrainConfig) -> QNetwork:
                 loss = train_step(online=online, target=target, buffer=buffer, optimizer=optimizer, cfg=cfg)
                 last_loss = loss
             if total_steps % cfg.target_sync_steps == 0:
-                target = online.clone()
+                target.load_state_dict(online.state_dict())
         print(f"ep={ep:4d}  score={env.scores:3d}  len={ep_len:3d}  "
               f"eps={ag.eps:.3f}  loss={last_loss}")
 
-    online.save("models/qnet.pt")
+    online.save(cfg.save_path)
     return online
 
 
