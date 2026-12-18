@@ -15,4 +15,7 @@ class TrainConfig:
     eps_start: float = 1.0            #初始的随机率
     eps_end: float = 0.05             #最终的
     decay_steps: int = 10_000       #探索阶段步数
-    
+    num_episodes: int = 1000          # 训练多少局
+    target_sync_steps: int = 500      # 每多少步同步一次目标网络
+    seed: int | None = None           # 随机种子（None = 不固定）
+    wrap: bool = False              #遇到墙要不要穿越，false不穿
