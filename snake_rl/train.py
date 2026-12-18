@@ -33,11 +33,11 @@ def train_step(online: QNetwork,
     next_states = torch.as_tensor(next_states, dtype=torch.float32)
     actions = torch.as_tensor(actions, dtype=torch.int64)
     rewards = torch.as_tensor(rewards, dtype=torch.float32)
-    dones = torch.as_tensor(rewards, dtype=torch.float32)
+    dones = torch.as_tensor(dones, dtype=torch.float32)
     q_all = online(states)
     q_taken = q_all[torch.arange(cfg.batch_size), actions]
     with torch.no_grad():
-        next_q = target(next_states).max(dim=1).values()
+        next_q = target(next_states).max(dim=1).values
     y = td_target(rewards=rewards, next_q=next_q, dones=dones, gamma=cfg.gamma)
     loss = F.mse_loss(q_taken, y)
     optimizer.zero_grad()
@@ -54,7 +54,7 @@ def train(cfg: TrainConfig) -> QNetwork:
     target = online.clone()
     buffer = ReplayBuffer(capacity=cfg.replay_capacity, seed=cfg.seed)
     ag = Agent(net=online, eps_start=cfg.eps_start, eps_end=cfg.eps_end, decay_steps=cfg.decay_steps, seed=cfg.seed)
-    optimizer = online.parameters()
+    optimizer = torch.optim.Adam(online.parameters())
 
     total_steps = 0
     last_loss: float | None = None
@@ -78,9 +78,9 @@ def train(cfg: TrainConfig) -> QNetwork:
             ep_len += 1
             if len(buffer) >= cfg.batch_size:
                 loss = train_step(online=online, target=target, buffer=buffer, optimizer=optimizer, cfg=cfg)
+                last_loss = loss
             if total_steps % cfg.target_sync_steps == 0:
                 target = online.clone()
-
         print(f"ep={ep:4d}  score={env.scores:3d}  len={ep_len:3d}  "
               f"eps={ag.eps:.3f}  loss={last_loss}")
 
