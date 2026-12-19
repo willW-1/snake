@@ -27,7 +27,7 @@ def plot_training(
     if len(scores) >= window:
         x = list(range(window - 1, len(scores)))
         ma = np.convolve(scores, np.ones(window) / window, mode="valid")
-        ax0.plot(x, ma, label="Exponential moving average")
+        ax0.plot(x, ma, label="Moving average")
     ax0.set_title("Score")
     ax0.set_xlabel("Episode")
     ax0.legend()
