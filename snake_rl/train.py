@@ -57,6 +57,10 @@ def train(cfg: TrainConfig) -> QNetwork:
 
     total_steps = 0
     last_loss: float | None = None
+    scores: list[int] = []
+    rewards: list[float] = []
+    losses: list[float | None] = []
+    eps_history: list[float] = []
 
     for ep in range(cfg.num_episodes):
         obs = env.reset()
@@ -80,12 +84,16 @@ def train(cfg: TrainConfig) -> QNetwork:
                 last_loss = loss
             if total_steps % cfg.target_sync_steps == 0:
                 target.load_state_dict(online.state_dict())
-        print(f"ep={ep:4d}  score={env.scores:3d}  len={ep_len:3d}  "
-              f"eps={ag.eps:.3f}  loss={last_loss}")
-
+        scores.append(env.scores)
+        rewards.append(ep_return)
+        losses.append(last_loss)
+        eps_history.append(ag.eps)
+        from snake_rl.plot import plot_training
+        plot_training(scores, rewards, losses, eps_history, cfg.curve_path)
     online.save(cfg.save_path)
     return online
 
 
 if __name__ == "__main__":
-    train(TrainConfig())
+    cfg = TrainConfig(replay_capacity=100, batch_size=10, decay_steps=10, num_episodes=100, target_sync_steps=5)
+    train(cfg=cfg)
