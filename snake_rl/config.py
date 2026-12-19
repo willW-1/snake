@@ -19,4 +19,5 @@ class TrainConfig:
     target_sync_steps: int = 500      # 每多少步同步一次目标网络
     seed: int | None = None           # 随机种子（None = 不固定）
     wrap: bool = False              #遇到墙要不要穿越，false不穿
-    save_path: str = "models/qnet.pt" #网络保存路径
+    save_path: str = "models/qnet.pt" #网络保存路径curve_path
+    curve_path: str = "runs/curve.png"
