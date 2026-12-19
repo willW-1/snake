@@ -8,6 +8,7 @@ from snake_rl.env import SnakeEnv
 from snake_rl.network import QNetwork
 from snake_rl.replay import ReplayBuffer
 from snake_rl import reward, state
+from snake_rl.plot import plot_training
 
 
 def td_target(rewards: torch.Tensor,
@@ -88,12 +89,11 @@ def train(cfg: TrainConfig) -> QNetwork:
         rewards.append(ep_return)
         losses.append(last_loss)
         eps_history.append(ag.eps)
-        from snake_rl.plot import plot_training
-        plot_training(scores, rewards, losses, eps_history, cfg.curve_path)
+    plot_training(scores, rewards, losses, eps_history, cfg.curve_path)
     online.save(cfg.save_path)
     return online
 
 
 if __name__ == "__main__":
-    cfg = TrainConfig(replay_capacity=100, batch_size=10, decay_steps=10, num_episodes=100, target_sync_steps=5)
+    cfg = TrainConfig(replay_capacity=1000, batch_size=100, decay_steps=10000, num_episodes=1000, target_sync_steps=500)
     train(cfg=cfg)
