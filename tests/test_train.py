@@ -16,6 +16,13 @@ def weight_file():
     p = d / "_test_train_qnet.pt"
     yield p          
     p.unlink(missing_ok=True) 
+@pytest.fixture
+def curve_file():
+    d = Path("runs")
+    d.mkdir(exist_ok=True)
+    p = d / "_test_curve.png"
+    yield p
+    p.unlink(missing_ok=True)
 
 def test_td_target_done_mask() -> None:
     r = torch.tensor([1.0, 1.0])
@@ -49,13 +56,13 @@ def test_train_step() -> None:
     assert all(not torch.equal(before_online[k], online.state_dict()[k]) for k in before_online)
     assert all(torch.equal(before_target[k], target.state_dict()[k]) for k in before_target)
 
-def test_train_smoke(weight_file) -> None:
-    cfg = TrainConfig()
-    assert Path(cfg.save_path).exists()
+def test_train_smoke(weight_file, curve_file) -> None:
     cfg = TrainConfig(
         num_episodes=6, batch_size=2, grid_size=5,
         replay_capacity=200, decay_steps=50, target_sync_steps=5, seed=0,
-        save_path=weight_file
+        save_path=weight_file, curve_path=curve_file
     )
     net = train.train(cfg)
     assert isinstance(net, QNetwork)
+    assert Path(cfg.save_path).exists()
+    assert Path(cfg.curve_path).exists()
