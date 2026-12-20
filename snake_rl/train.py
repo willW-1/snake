@@ -95,5 +95,15 @@ def train(cfg: TrainConfig) -> QNetwork:
 
 
 if __name__ == "__main__":
-    cfg = TrainConfig(replay_capacity=1000, batch_size=100, decay_steps=10000, num_episodes=1000, target_sync_steps=500)
+    cfg = TrainConfig(seed=1, replay_capacity=1000, batch_size=100, decay_steps=10000, 
+                      num_episodes=1000, target_sync_steps=500, 
+                      save_path="models/small_scale_qnet_seed_1.pt", curve_path="runs/small_scale_curve_seed_1.png")
+    train(cfg=cfg)
+    cfg = TrainConfig(seed=2, replay_capacity=1000, batch_size=100, decay_steps=10000, 
+                      num_episodes=1000, target_sync_steps=500, 
+                      save_path="models/small_scale_qnet_seed_2.pt", curve_path="runs/small_scale_curve_seed_2.png")
+    train(cfg=cfg)
+    cfg = TrainConfig(seed=3, replay_capacity=1000, batch_size=100, decay_steps=10000, 
+                      num_episodes=1000, target_sync_steps=500, 
+                      save_path="models/small_scale_qnet_seed_3.pt", curve_path="runs/small_scale_curve_seed_3.png")
     train(cfg=cfg)

@@ -40,6 +40,7 @@ def main(startseed: int = 10000, episodes: int = 100, save_path: str = cfg.save_
         model_scores.append(env.scores)
     reason = sorted(reason.items(), key=lambda w: w[1], reverse=True)
 
+    print("####NEW EVALUATION####")
     print(f"basic information:\nepisodes = {episodes}, seeds = {startseed} ~ {startseed + episodes}, save_path = {save_path}, grid_size = {grid_size}, wrap = {wrap}")
     
     print("random:")
@@ -62,4 +63,6 @@ def main(startseed: int = 10000, episodes: int = 100, save_path: str = cfg.save_
     print(f"die reasons in the model: {reason}")
 
 if __name__ == "__main__":
-    main()
+    main(save_path="models/small_scale_qnet_seed_1.pt")
+    main(save_path="models/small_scale_qnet_seed_2.pt")
+    main(save_path="models/small_scale_qnet_seed_3.pt")
